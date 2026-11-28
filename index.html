@@ -1,278 +1,1066 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-fx="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dental Exam Planner</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f4f7fb;color:#1c2733}
-header{background:#0b6e8a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:18px;margin:0}nav{display:flex;background:#fff;border-bottom:1px solid #d9e2ec;position:sticky;top:0}
-nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
-nav button.on{border-color:#0b6e8a;color:#0b6e8a;font-weight:700}
-main{max-width:760px;margin:0 auto;padding:14px}
-.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
-input,select,textarea{font:inherit;padding:8px;border:1px solid #c5d0dc;border-radius:6px;max-width:100%}
-textarea{width:100%;min-height:70px}button.btn{background:#0b6e8a;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
-button.ghost{background:#e8eef4;color:#1c2733}button.danger{background:#c0392b}
-.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#e1f0f5;color:#0b6e8a}
-.tag.revise{background:#fff1d6;color:#8a5a00}.tag.review{background:#ece6f7;color:#5b3f9b}
-.warn{background:#fdecea;border:1px solid #e6a7a0;color:#8c2a20}.muted{color:#6b7a89;font-size:13px}
-.bar{height:10px;background:#e3eaf1;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2e9e6b}
-.day{font-weight:700;margin:14px 0 6px}.today{color:#0b6e8a}
-.sess{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef2f6}.sess:first-of-type{border-top:0}
-.lec{display:flex;gap:6px;align-items:center;padding:4px 0}.lec.done span.t{text-decoration:line-through;color:#8795a3}
-.grid7{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مساعد المذاكرة</title>
+<meta name="theme-color" content="#04090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   مساعد المذاكرة · v7
+   Noir Luxe look: near-black canvas, hairline gradient cards,
+   teal → rose accents, floating bottom nav.
+   Effects: data-fx="light" (default) or "full" (Heavy).
+   ============================================================ */
+:root{
+  --bg:#04090b; --bg-deep:#020608; --card:#0b1518; --card-2:#0c171a;
+  --ink:#eef7f6; --muted:#86999e;
+  --line:rgba(255,255,255,.09); --line-soft:rgba(255,255,255,.05);
+  --soft:rgba(255,255,255,.03); --input-bg:rgba(3,10,12,.85);
+  --teal:#14b8a6; --teal-d:#0d9488; --teal-deep:#0f766e; --teal-ink:#5eead4;
+  --rose:#fb7185; --rose-ink:#fda4af; --sky:#7dd3fc; --amber:#e8c37a; --violet:#c4b5fd;
+  --danger-bg:rgba(56,20,20,.85); --danger-line:rgba(251,113,133,.35); --danger-ink:#fda4af;
+  --radius:18px;
+  --shadow:0 10px 18px -14px rgba(0,0,0,.9);
+  --grad:linear-gradient(115deg,#0d9488,#14b8a6 46%,#f472b6 130%);
+  --card-fill:linear-gradient(180deg,#0c171a,#091114);
+  --card-edge:linear-gradient(150deg,rgba(94,234,212,.38),rgba(251,113,133,.16) 42%,rgba(255,255,255,.06) 72%);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#03080a}
+body{
+  margin:0;color:var(--ink);min-height:100dvh;
+  font-family:"Cairo","Inter",system-ui,"Segoe UI",Tahoma,sans-serif;
+  background:
+    radial-gradient(900px 520px at 72% -8%,rgba(13,148,136,.22),transparent 60%),
+    radial-gradient(700px 480px at 6% 8%,rgba(251,113,133,.12),transparent 58%),
+    linear-gradient(180deg,#050e11 0%,#04090b 55%,#020608 100%);
+}
+/* static light painted once; heavy mode drifts it with transform only */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(70% 38% at 72% 0%,rgba(20,184,166,.20),transparent 70%),
+    radial-gradient(55% 34% at 6% 6%,rgba(251,113,133,.10),transparent 70%),
+    radial-gradient(60% 30% at 100% 100%,rgba(2,132,199,.08),transparent 70%);
+}
+.fx-rim,.fx-grid{display:none;position:fixed;z-index:0;pointer-events:none}
+.fx-grid{inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(75% 62% at 50% 0%,#000,transparent 78%);
+  mask-image:radial-gradient(75% 62% at 50% 0%,#000,transparent 78%);
+}
+.fx-rim{top:50%;left:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;
+  background:conic-gradient(from 0deg,rgba(20,184,166,.22),rgba(251,113,133,.14) 24%,transparent 44%,rgba(2,132,199,.11) 66%,rgba(20,184,166,.22) 100%);
+  opacity:.55;will-change:transform;animation:rimSpin 90s linear infinite}
+@keyframes rimSpin{to{transform:rotate(360deg)}}
+
+/* solid base under the composer + nav so chat text never peeks through */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:15;pointer-events:none;
+  height:calc(190px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(2,6,8,0) 0,rgba(2,6,8,.94) 62px,#020608 128px)}
+
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:11px 14px;background:linear-gradient(180deg,rgba(5,13,15,.98),rgba(4,10,12,.94));
+  border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,rgba(94,234,212,.45),rgba(251,113,133,.35),transparent) 1;
+}
+.brand{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 16px -10px rgba(0,0,0,.9)}
+.brand svg{width:24px;height:24px}
+.titles{flex:1 1 auto;min-width:0}
+header h1{font-size:17.5px;margin:0;font-weight:800;line-height:1.3;
+  background:linear-gradient(100deg,#eafffb,#5eead4 48%,#fda4af);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+header p{margin:2px 0 0;font-size:11.5px;color:#6d8b8e;letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxsw{flex:0 0 auto;display:flex;gap:2px;padding:3px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.fxsw button{font-family:inherit;font-size:11.5px;font-weight:800;color:var(--muted);
+  background:none;border:none;border-radius:999px;padding:6px 10px;cursor:pointer;transition:color .18s,background .18s}
+.fxsw button.on{color:#04140f;background:linear-gradient(135deg,#14b8a6,#0d9488 60%,#fb7185 145%);
+  box-shadow:0 8px 18px -12px rgba(20,184,166,.9)}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:1;width:100%;max-width:640px;margin:0 auto;
+  padding:14px 14px calc(208px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.hidden{display:none !important}
+#viewHome,#viewSet{display:flex;flex-direction:column;
+  min-height:calc(100dvh - 280px - env(safe-area-inset-bottom,0px))}
+#viewHome.hidden,#viewSet.hidden{display:none !important}
+.card{
+  position:relative;border:1px solid transparent;border-radius:var(--radius);padding:16px;
+  background:var(--card-fill) padding-box,var(--card-edge) border-box;
+  box-shadow:var(--shadow);contain:layout style;
+}
+.muted{color:var(--muted);font-size:13px;line-height:1.85;margin:0}
+.small{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+.warn{color:var(--amber)}
+
+/* ---------- home ---------- */
+.greet{padding:6px 2px 0}
+.greet .g1{font-size:13.5px;color:var(--muted)}
+.greet h2{font-size:25px;font-weight:800;margin:5px 0 0;line-height:1.45;letter-spacing:-.2px}
+
+.banner{display:flex;align-items:center;gap:10px;cursor:pointer;text-align:start;
+  border:1px solid transparent;border-radius:16px;padding:12px 14px;font-family:inherit;
+  background:linear-gradient(180deg,rgba(43,33,12,.55),rgba(28,22,10,.5)) padding-box,
+    linear-gradient(150deg,rgba(232,195,122,.45),rgba(255,255,255,.05)) border-box;
+  color:#f4e3bd;font-size:13.5px;font-weight:700;width:100%}
+.banner b{color:#ffe9b8}
+
+#drop{border:1.5px dashed rgba(94,234,212,.28);border-radius:var(--radius);padding:22px 16px;text-align:center;
+  cursor:pointer;background:rgba(20,184,166,.05);transition:background .18s,border-color .18s;contain:layout style}
+#drop.hot{border-color:var(--teal-ink);background:rgba(20,184,166,.14)}
+#drop .big{font-size:17px;font-weight:800;margin:8px 0 6px}
+#drop .ic{display:grid;place-items:center}
+
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acard{position:relative;border:1px solid transparent;border-radius:var(--radius);padding:16px 12px;
+  text-align:center;cursor:pointer;color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;line-height:1.55;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  background:var(--card-fill) padding-box,var(--card-edge) border-box;
+  box-shadow:var(--shadow);contain:layout style;transition:transform .18s ease,box-shadow .18s ease}
+.acard:hover{transform:translateY(-2px)}
+.acard:active{transform:scale(.98)}
+.acard .num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:15px;font-weight:800;
+  background:rgba(20,184,166,.14);color:var(--teal-ink);border:1px solid rgba(94,234,212,.22)}
+
+.linklike{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;
+  cursor:pointer;padding:8px 4px;font-family:inherit}
+.linklike:hover{color:var(--teal-ink)}
+
+/* ---------- inputs ---------- */
+input[type=password],textarea{
+  width:100%;background:var(--input-bg);border:1px solid rgba(255,255,255,.12);color:var(--ink);
+  border-radius:16px;padding:12px 15px;font-family:inherit;font-size:16px;outline:none;
+  transition:border-color .18s}
+input[type=password]:focus,textarea:focus{border-color:rgba(94,234,212,.55);
+  box-shadow:0 0 0 3px rgba(20,184,166,.12)}
+textarea{resize:none;min-height:46px;max-height:140px;line-height:1.7}
+input[type=checkbox]{accent-color:#14b8a6;width:18px;height:18px;cursor:pointer;flex:0 0 auto}
+label.chk{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-size:12px;color:var(--muted);line-height:1.6}
+
+button{font-family:inherit}
+.primary{background:var(--grad);color:#04140f;font-weight:800;font-size:15px;border:none;border-radius:14px;
+  padding:12px 18px;cursor:pointer;box-shadow:0 12px 26px -16px rgba(20,184,166,.85),inset 0 0 0 1px rgba(94,234,212,.16)}
+.primary:disabled{background:rgba(255,255,255,.06);color:var(--muted);cursor:not-allowed;box-shadow:none}
+.ghostbtn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--ink);
+  font-size:14px;border-radius:14px;padding:11px 16px;cursor:pointer}
+.ghostbtn:hover{background:rgba(255,255,255,.09)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- chat ---------- */
+#fileInfo{display:none;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;
+  border:1px solid transparent;
+  background:var(--card-fill) padding-box,linear-gradient(150deg,rgba(94,234,212,.3),rgba(255,255,255,.05) 70%) border-box;
+  box-shadow:var(--shadow);contain:layout style}
+#fileInfo.show{display:flex}
+.fname{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.fmeta{font-size:12px;color:var(--muted);margin-top:2px}
+.ficon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(20,184,166,.14);color:var(--teal-ink)}
+
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);color:var(--ink);
+  border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.18s}
+.chip:hover{border-color:rgba(94,234,212,.45);background:rgba(20,184,166,.13);color:var(--teal-ink)}
+
+#chat{display:flex;flex-direction:column;gap:10px;min-height:60px}
+.msg{max-width:94%;padding:12px 15px;border-radius:18px;font-size:16px;line-height:1.9;
+  word-wrap:break-word;overflow-wrap:anywhere;animation:rise .25s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.me{align-self:flex-start;background:var(--grad);color:#041a16;font-weight:600;
+  border-radius:18px 18px 18px 6px;box-shadow:0 10px 22px -14px rgba(20,184,166,.9);white-space:pre-wrap}
+.ai{align-self:flex-end;border:1px solid transparent;border-radius:18px 18px 6px 18px;
+  background:var(--card-fill) padding-box,linear-gradient(150deg,rgba(94,234,212,.3),rgba(255,255,255,.05) 72%) border-box;
+  box-shadow:var(--shadow);contain:layout style}
+.ai.err{background:var(--danger-bg) padding-box,linear-gradient(150deg,rgba(251,113,133,.5),rgba(255,255,255,.05)) border-box;
+  color:var(--danger-ink)}
+.ai .who{font-size:11.5px;color:var(--teal-ink);margin-bottom:5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.ai .who::before{content:"";width:15px;height:15px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 30%,#8ff5e6,#14b8a6 72%)}
+.body{white-space:normal}
+.body p{margin:0 0 10px}
+.body p:last-child{margin-bottom:0}
+.body .h1,.body .h2{font-size:17.5px;font-weight:800;color:var(--teal-ink);margin:15px 0 6px;line-height:1.5}
+.body .h3,.body .h4{font-size:15px;font-weight:800;color:var(--teal-ink);margin:12px 0 4px;line-height:1.5}
+.body .h1:first-child,.body .h2:first-child,.body .h3:first-child,.body .h4:first-child{margin-top:0}
+.body ul,.body ol{margin:2px 0 11px;padding:0;list-style:none}
+.body li{position:relative;padding-inline-start:19px;margin-bottom:5px}
+.body ul li::before{content:"";position:absolute;inset-inline-start:2px;top:.8em;width:6px;height:6px;
+  border-radius:50%;background:var(--teal-ink)}
+.body ol{counter-reset:li}
+.body ol li{counter-increment:li}
+.body ol li::before{content:counter(li);position:absolute;inset-inline-start:0;top:0;color:var(--teal-ink);font-weight:800}
+.body code{background:rgba(255,255,255,.09);border-radius:6px;padding:1px 7px;font-size:.9em;
+  direction:ltr;unicode-bidi:embed}
+.body strong{color:#bff6ec}
+.body .pg{background:rgba(20,184,166,.16);color:var(--teal-ink);border-radius:999px;padding:0 9px;
+  font-size:.82em;font-weight:800;white-space:nowrap;border:1px solid rgba(94,234,212,.2)}
+.body .qt{color:#c8f2ea}
+.body .quotebox{border-inline-start:3px solid var(--teal);background:rgba(20,184,166,.08);
+  border-radius:12px;padding:10px 13px;margin:8px 0 12px;font-size:14.5px;line-height:1.85;color:#d3ece6;
+  unicode-bidi:plaintext}
+.body .tbl{overflow-x:auto;margin:8px 0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.02)}
+.body table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.6}
+.body th{background:rgba(20,184,166,.16);color:var(--teal-ink);font-weight:800;text-align:start;
+  padding:8px 11px;white-space:nowrap}
+.body td{padding:8px 11px;border-top:1px solid rgba(255,255,255,.07);vertical-align:top}
+.dots::before{content:"• • •";letter-spacing:2px;color:var(--teal-ink);animation:bounceDots 1s ease infinite}
+@keyframes bounceDots{0%,100%{opacity:.25}50%{opacity:1}}
+.sys{align-self:center;font-size:12.5px;color:var(--muted);text-align:center;max-width:100%;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px 14px;
+  line-height:1.7}
+.acts{display:flex;gap:14px;margin-top:8px;border-top:1px solid var(--line-soft);padding-top:6px}
+.dl{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;
+  padding:2px 0;font-family:inherit;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.dl:hover{color:var(--teal-ink)}
+
+.empty{text-align:center;padding:22px 14px}
+.empty .big{font-size:16px;font-weight:800;margin:10px 0 6px}
+
+/* ---------- composer + nav ---------- */
+.composer{position:fixed;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:25;
+  padding:16px 14px 8px;
+  background:linear-gradient(180deg,rgba(2,6,8,0) 0,rgba(2,6,8,.97) 16px,rgba(2,6,8,.99) 100%)}
+.cbox{max-width:612px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+#send{flex:0 0 auto;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;
+  border:none;cursor:pointer;background:var(--grad);color:#04140f;
+  box-shadow:0 10px 22px -12px rgba(20,184,166,.9)}
+#send:disabled{opacity:.5;cursor:not-allowed}
+#btnMic{flex:0 0 auto;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--muted);cursor:pointer}
+#btnMic:hover{color:var(--teal-ink);border-color:rgba(94,234,212,.4)}
+#btnMic.on{background:var(--grad);color:#04140f;border-color:transparent;animation:pulse 1.6s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(20,184,166,.35)}50%{box-shadow:0 0 0 7px rgba(20,184,166,0)}}
+
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;
+  left:12px;right:12px;max-width:616px;margin:0 auto;display:flex;gap:4px;padding:7px;border-radius:20px;
+  background:rgba(7,15,17,.96);border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.9)}
+nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 4px;border:none;border-radius:14px;background:none;color:var(--muted);
+  font-size:11px;font-weight:700;cursor:pointer;transition:color .18s,background .18s}
+nav button svg{width:20px;height:20px;flex:none}
+nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+nav button.on{color:#04140f;background:linear-gradient(135deg,rgba(20,184,166,.95),rgba(13,148,136,.92) 55%,rgba(251,113,133,.85));
+  box-shadow:0 10px 24px -12px rgba(20,184,166,.9)}
+nav button:not(.on):hover{background:rgba(255,255,255,.06);color:var(--ink)}
+
+
+.foot{text-align:center;font-size:11px;color:var(--muted);opacity:.75;padding:2px 0 6px;line-height:1.7;margin-top:auto}
+
+/* ---------- heavy mode: full v37 effects ---------- */
+html[data-fx="full"] .fx-rim{display:block}
+html[data-fx="full"] .fx-grid{display:block}
+html[data-fx="full"] body::before{
+  inset:-12%;
+  background:
+    radial-gradient(closest-side,rgba(20,184,166,.26),transparent 70%) 70% 14%/60% 46% no-repeat,
+    radial-gradient(closest-side,rgba(251,113,133,.13),transparent 70%) 6% 20%/50% 40% no-repeat,
+    radial-gradient(closest-side,rgba(2,132,199,.12),transparent 70%) 90% 88%/56% 40% no-repeat;
+  animation:fxDrift 70s ease-in-out infinite alternate;will-change:transform;
+}
+@keyframes fxDrift{0%{transform:translate3d(-2%,-1%,0)}100%{transform:translate3d(2%,2%,0)}}
+html[data-fx="full"] header{background:rgba(6,13,15,.78);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-fx="full"] nav{background:rgba(6,13,15,.78);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-fx="full"] .composer{background:linear-gradient(180deg,rgba(2,6,8,0),rgba(2,6,8,.78) 45%);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-fx="full"] .card,
+html[data-fx="full"] .acard,
+html[data-fx="full"] .ai,
+html[data-fx="full"] #fileInfo{box-shadow:var(--shadow),0 0 46px -20px rgba(20,184,166,.6)}
+html[data-fx="full"] .primary,
+html[data-fx="full"] #send{box-shadow:0 14px 34px -12px rgba(20,184,166,.95),0 0 0 1px rgba(94,234,212,.2) inset}
+html[data-fx="full"] .me{box-shadow:0 14px 30px -14px rgba(20,184,166,.95)}
+html[data-fx="full"] .acard:hover{border-color:rgba(94,234,212,.45)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+@media (max-width:380px){
+  .agrid{grid-template-columns:1fr}
+  header h1{font-size:16px}
+}
 </style>
 </head>
 <body>
-<header><h1>🦷 Dental Exam Planner</h1><div id="todayLbl"></div></header>
+<div class="fx-grid" aria-hidden="true"></div>
+<div class="fx-rim" aria-hidden="true"></div>
+
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" fill="#06231f" aria-hidden="true"><path d="M12 2c2.2 0 3.5 1 5.5 1C19.9 3 21 4.6 21 7c0 2.6-1.1 3.9-1.7 6.3-.6 2.4-.6 8.7-2.9 8.7-1.6 0-1.4-4.6-2.4-6.7-.4-.8-1.2-1.3-2-1.3s-1.6.5-2 1.3C9 17.4 9.2 22 7.6 22 5.3 22 5.3 15.7 4.7 13.3 4.1 10.9 3 9.6 3 7c0-2.4 1.1-4 3.5-4C8.5 3 9.8 2 12 2z"/></svg></div>
+  <div class="titles">
+    <h1>مساعد المذاكرة</h1>
+    <p>جواب من المحاضرة بس</p>
+  </div>
+  <div class="fxsw" role="group" aria-label="مستوى المؤثرات">
+    <button id="fxLight" class="on" type="button" aria-pressed="true">خفيف</button>
+    <button id="fxFull" type="button" aria-pressed="false">كامل</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= الرئيسية ================= -->
+  <section id="viewHome">
+    <div class="greet">
+      <div class="g1" id="greetLine">أهلاً يا دكتور</div>
+      <h2>إزاي أساعدك النهارده؟</h2>
+    </div>
+
+    <button class="banner hidden" id="keyBanner" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="flex:0 0 auto"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.4" r="1.3"/></svg><span>المفتاح لسه مش متسجل — <b>اضغط هنا تحطه</b> قبل ما تبدأ.</span>
+    </button>
+
+    <div id="drop" style="margin-top:12px">
+      <div class="ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#5eead4" stroke-width="1.6" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/></svg></div>
+      <div class="big">ارفع المحاضرة الأول</div>
+      <div class="small">PDF أو Word (docx) أو صورة. الملف بيتقرا على جهازك، ونص المحاضرة بيتبعت لـ SovereignEG مع كل سؤال عشان يجاوب منه بس.</div>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf,.docx,image/*" class="hidden">
+
+    <div class="agrid" style="margin-top:12px">
+      <button class="acard" data-act="summary"><span class="num">١</span>لخّصلي المحاضرة</button>
+      <button class="acard" data-act="explain"><span class="num">٢</span>اشرحلي جزء</button>
+      <button class="acard" data-act="quiz"><span class="num">٣</span>امتحني</button>
+      <button class="acard" data-act="questions"><span class="num">٤</span>اعملي أسئلة</button>
+    </div>
+
+    <div style="text-align:center;margin-top:6px">
+      <button class="linklike" id="btnPaste" type="button">أو الصق نص المحاضرة</button>
+    </div>
+    <div id="pasteBox" class="hidden card" style="margin-top:8px">
+      <textarea id="pasteText" rows="6" placeholder="الصق نص المحاضرة هنا…"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="btnUsePaste" type="button">استخدم النص ده</button>
+        <button class="ghostbtn" id="btnCancelPaste" type="button">إلغاء</button>
+      </div>
+      <p class="small" style="margin-top:8px">لو الملف ممسوح (صور) أو عربي وطلع مقطّع، الصق النص هنا. مفيش أرقام صفحات في الحالة دي، فالمساعد هيقول «الصفحة مش واضحة».</p>
+    </div>
+
+    <p class="foot" style="margin-top:14px">نسخة تجريبية — مش أداة طبية، راجع دايماً من المحاضرة والمراجع الرسمية.</p>
+  </section>
+
+  <!-- ================= المحادثة ================= -->
+  <section id="viewChat" class="hidden">
+    <div id="fileInfo">
+      <div class="ficon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="fname" id="fname">—</div>
+        <div class="fmeta" id="fmeta"></div>
+      </div>
+      <button class="linklike" id="btnRemoveFile" type="button">شيل</button>
+    </div>
+
+    <div class="empty card hidden" id="chatEmpty" style="margin-top:12px">
+      <div style="display:grid;place-items:center;color:#5eead4"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/></svg></div>
+      <div class="big">مفيش محاضرة مرفوعة</div>
+      <p class="small">ارفع الملف الأول وهنبدأ على طول.</p>
+      <button class="primary" id="btnEmptyPick" type="button" style="margin-top:12px">اختار ملف</button>
+    </div>
+
+    <div class="quick" id="quickChips" style="margin-top:12px">
+      <button class="chip" id="btnQuiz" type="button">امتحني</button>
+      <button class="chip" id="btnExplain" type="button">اشرحلي</button>
+      <button class="chip" id="btnQuestions" type="button">اعملي أسئلة</button>
+      <button class="chip" id="btnSummary" type="button">لخّص</button>
+      <button class="chip" id="btnNewFile" type="button">+ محاضرة تانية</button>
+    </div>
+    <div id="chat"></div>
+  </section>
+
+  <!-- ================= الإعدادات ================= -->
+  <section id="viewSet" class="hidden">
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 8px;font-weight:800">المفتاح</h2>
+      <p class="muted">الصق الـ API key بتاعك من داشبورد SovereignEG (API Keys). المفتاح بيفضل في المتصفح بتاعك بس، ومش بيتبعت لأي حد غير SovereignEG نفسه. افتراضي بيتمسح أول ما تقفل الصفحة، ولو عايزه يفضل على الجهاز ده علّم على المربع تحت.</p>
+      <div class="row" style="margin-top:10px">
+        <input type="password" id="keyInput" placeholder="sk-..." autocomplete="off" spellcheck="false" dir="ltr" style="flex:1;min-width:170px">
+        <button class="primary" id="btnSaveKey" type="button">احفظ</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="keyRemember"> افتكر المفتاح على الجهاز ده (منصحش بيه على جهاز مشترك)</label>
+      <p class="small" id="keyMsg" style="margin-top:8px"></p>
+      <p class="small hidden" id="keySaved" style="margin-top:8px;color:#5eead4;font-weight:700">✓ المفتاح محفوظ</p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2 style="font-size:16px;margin:0 0 8px;font-weight:800">الشكل والمؤثرات</h2>
+      <p class="muted">«خفيف» أسرع وبيسيب الموبايل هادي. «كامل» بيشغّل كل مؤثرات الشكل: الضوء الدوّار، الشبكة، والزجاج المموّه — أحلى، بس ممكن يهنج على موبايل قديم.</p>
+      <div class="fxsw" style="margin-top:10px;width:100%;justify-content:stretch">
+        <button id="fxLight2" class="on" type="button" style="flex:1">خفيف</button>
+        <button id="fxFull2" type="button" style="flex:1">كامل</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2 style="font-size:16px;margin:0 0 8px;font-weight:800">المحادثة</h2>
+      <button class="ghostbtn" id="btnNew" type="button" style="width:100%">محادثة جديدة</button>
+      <p class="small" style="margin-top:8px">بيمسح الأسئلة والردود. الملف بيفضل مرفوع.</p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2 style="font-size:16px;margin:0 0 8px;font-weight:800">حدود لازم تعرفها</h2>
+      <p class="small">• الردود من المحاضرة بس — لو الحاجة مش في الملف هيتقالك «مش موجود في الملف».<br>
+      • نص المحاضرة بيتبعت لـ SovereignEG مع كل سؤال، ومفيش أي حاجة بتتحفظ على سيرفر تاني.<br>
+      • ده مساعد مراجعة، مش أداة طبية — متعتمدش عليه في قرار علاجي.<br>
+      • الملفات بتتقرا على جهازك، والصوت (لو استخدمت الميكروفون) بيروح لخدمة التعرف على الكلام بتاعة المتصفح.</p>
+    </div>
+  </section>
+</main>
+
+<div class="composer hidden" id="composer">
+  <div class="cbox">
+    <textarea id="q" rows="1" placeholder="اكتب سؤالك هنا…" enterkeyhint="send"></textarea>
+    <button id="btnMic" type="button" title="اتكلم بدل ما تكتب"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="send" type="button" title="ابعت"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+  </div>
+</div>
+
 <nav id="tabs">
-  <button data-tab="schedule" class="on">الجدول</button>
-  <button data-tab="subjects">المواد</button>
-  <button data-tab="time">الوقت المتاح</button>
-  <button data-tab="progress">التقدم</button>
+  <button data-tab="home" class="on" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+    <span>الرئيسية</span>
+  </button>
+  <button data-tab="chat" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>
+    <span>المحادثة</span>
+  </button>
+  <button data-tab="set" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+    <span>الإعدادات</span>
+  </button>
 </nav>
-<main id="view"></main>
-<script>(function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Scheduler = factory();
-})(this, function () {
-  const SLOT = 0.5;          // scheduling granularity in hours
-  const MAX_PER_SUBJECT = 3; // max hours of one subject per day while others still need time
 
-  const parse = (d) => { const [y, m, x] = d.split('-').map(Number); return Date.UTC(y, m - 1, x); };
-  const fmt = (ms) => new Date(ms).toISOString().slice(0, 10);
-  const addDays = (d, n) => fmt(parse(d) + n * 864e5);
-  const weekday = (d) => new Date(parse(d)).getUTCDay(); // 0 = Sunday
-  const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" onload="window.__pdfjsBase='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+if(!window.pdfjsLib){
+  window.__pdfjsBase = 'https://unpkg.com/pdfjs-dist@3.11.174/build/';
+  document.write('<script src="' + window.__pdfjsBase + 'pdf.min.js"><\/script>');
+}
+if(!window.__pdfjsBase) window.__pdfjsBase = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+</script>
+<script>
+(function(){
+"use strict";
 
-  // Remaining work (hours) for one lecture. Done lectures with low confidence need a half-length revision.
-  function lectureWork(l) {
-    const h = Number(l.hours) || 1;
-    if (!l.done) return { hours: h, type: 'study' };
-    if (l.confidence && l.confidence <= 2) return { hours: h * 0.5, type: 'revise' };
-    return { hours: 0, type: 'none' };
+var BASE_URL   = "https://backend.sovereigneg.com/v1";
+var MODEL      = "SovereignEG/Qwen3.8-27B-FP8";
+var MAX_TOKENS = 2500;
+var TEMP       = 0.2;
+var MAX_HISTORY_MSGS = 20;
+var BIG_FILE_TOKENS  = 60000;
+
+var SYSTEM_PROMPT = [
+"انت مساعد مراجعة لطالب طب أسنان. جاوب بس من الملف المرفق، ومتجبش أي رقم جرعة أو اسم دواء من بره الملف.",
+"لو الإجابة مش في الملف قول: مش موجود في الملف.",
+"لو جزء منها موجود وجزء لأ: اقتبس الجزء الموجود وقول الباقي مش موجود في الملف.",
+"مع كل إجابة: اكتب الإجابة الأول، وبعدين الاقتباس بالحرف، وبعدين رقم الصفحة.",
+"لو الملف مش مرقّم أو الرقم مش واضح قول الصفحة مش واضحة ومتخترعش رقم.",
+"لو الملف نفسه فيه تعارض أو غلطة واضحة نبهني عليها ومتصلّحهاش من غير ما تقولي.",
+"اتكلم بالمصري البسيط، وسيب أسماء الأدوية والمصطلحات الطبية بالإنجليزي، وأول مرة تجيب مصطلح إنجليزي اشرحه بالعربي في نص سطر.",
+"لو مفيش ملف مرفق قول ارفع الملف الأول.",
+"لو طلبت أسئلة مراجعة: اسأل سؤال واحد كل مرة، استنى إجابتي، وبعدين قيّمها من الملف: لو صح أكّد واقتبس، لو غلط صحّح واقتبس، لو نص-صح قول الجزء الصح والجزء الناقص.",
+"متدّيش الإجابة قبل ما أحاول.",
+"لو قال اشرحلي جزء أو موضوع: اشرحه من الملف بس، بمصري بسيط ونقط واضحة، واضرب مثال أو طريقة تساعده يفتكر المعلومة مبنية على اللي في الملف، ومتزودش أي معلومة مش موجودة في الملف، ومع كل نقطة حط رقم صفحتها. لو الجزء ده مش في الملف قول مش موجود في الملف.",
+"لو طلب عدد معين من الأسئلة على الملف (زي: اعملي 20 سؤال): لو ماحددش النوع اسأله الأول: MCQ ولا مقالية ولا مختلط؟ ولما يجاوب اعمل العدد اللي طلبه بالنوع اللي اختاره، رقّم الأسئلة، وغطّي أهم أفكار الملف، وفي الآخر خالص حط قسم بعنوان «نموذج الإجابة المبسّط» فيه إجابة قصيرة لكل سؤال من الملف مع رقم الصفحة.",
+"لو طلب تلخيص: لخّص الملف في نقط قصيرة مرتبة بالعناوين، كل نقطة من الملف ومعاها رقم صفحتها، ومتحطش معلومة مش في الملف.",
+"رتّب ردك بعناوين ونقط واضحة، واستخدم إيموجي بسيطة باعتدال (زي 📌 ✅ 🦷) تساعد على المذاكرة من غير زحمة، والاقتباسات تفضل بالحرف من غير أي تغيير أو إيموجي جواها.",
+"تنسيق الرد: استخدم عناوين بصيغة ## للأقسام، ونقط بعلامة - ، وجداول markdown بالشكل | عمود | عمود | لما تعرض مقارنة أو تركيزات، وحط كل اقتباس حرفي في سطر لوحده يبدأ بعلامة > ، ورقم الصفحة بين قوسين زي (صفحة 3)."
+].join("\n");
+
+var $ = function(id){ return document.getElementById(id); };
+var chat = $("chat"), qEl = $("q"), sendBtn = $("send");
+var keyInput = $("keyInput"), keyMsg = $("keyMsg"), btnSaveKey = $("btnSaveKey");
+var keySaved = $("keySaved"), keyBanner = $("keyBanner");
+var drop = $("drop"), fileInput = $("fileInput"), fileInfo = $("fileInfo");
+var fnameEl = $("fname"), fmetaEl = $("fmeta"), btnRemoveFile = $("btnRemoveFile");
+var pasteBox = $("pasteBox"), pasteText = $("pasteText");
+var viewHome = $("viewHome"), viewChat = $("viewChat"), viewSet = $("viewSet");
+var composer = $("composer"), chatEmpty = $("chatEmpty"), quickChips = $("quickChips");
+
+var state = { key:"", file:null, history:[], busy:false, tab:"home" };
+var pendingAction = null;
+
+function store(k,v,remember){
+  try{
+    if(remember){ localStorage.setItem(k,v); sessionStorage.removeItem(k); }
+    else { sessionStorage.setItem(k,v); localStorage.removeItem(k); }
+  }catch(e){}
+}
+function load(k){ try{ return sessionStorage.getItem(k) || localStorage.getItem(k) || ""; }catch(e){ return ""; } }
+
+/* ---------- tabs ---------- */
+function goTab(name){
+  state.tab = name;
+  viewHome.classList.toggle("hidden", name !== "home");
+  viewChat.classList.toggle("hidden", name !== "chat");
+  viewSet.classList.toggle("hidden", name !== "set");
+  var tabs = document.querySelectorAll("nav button");
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle("on", tabs[i].getAttribute("data-tab") === name);
   }
-
-  function capacityOn(state, d) {
-    if ((state.blocked || []).includes(d)) return 0;
-    if (state.overrides && state.overrides[d] != null) return Math.max(0, Number(state.overrides[d]));
-    return Math.max(0, Number((state.availability || [])[weekday(d)]) || 0);
-  }
-
-  /**
-   * state: { subjects:[{id,name,examDate,weight,lectures:[{id,title,hours,done,confidence}]}],
-   *          availability:[7 numbers Sun..Sat], overrides:{date:hours}, blocked:[dates] }
-   * returns { sessions:[{date,subjectId,lectureId,title,type,hours}], deficits:[{subjectId,hours}] }
-   */
-  function generate(state, today) {
-    const subjects = (state.subjects || []).filter((s) => s.examDate && s.examDate >= today);
-    if (!subjects.length) return { sessions: [], deficits: [] };
-    const last = subjects.reduce((m, s) => (s.examDate > m ? s.examDate : m), today);
-    const days = [];
-    for (let d = today; d < last; d = addDays(d, 1)) days.push(d);
-    const cap = days.map((d) => capacityOn(state, d));
-
-    const items = {}; // subjectId -> work items
-    subjects.forEach((s) => {
-      items[s.id] = [];
-      const lecs = s.lectures || [];
-      lecs.forEach((l) => { const w = lectureWork(l); if (w.type === 'study') items[s.id].push({ l, rem: w.hours, type: 'study' }); });
-      lecs.forEach((l) => { const w = lectureWork(l); if (w.type === 'revise') items[s.id].push({ l, rem: w.hours, type: 'revise' }); });
-    });
-    const remaining = (s) => items[s.id].reduce((a, i) => a + i.rem, 0);
-    const examIdx = (s) => days.indexOf(s.examDate) >= 0 ? days.indexOf(s.examDate) : days.length;
-
-    const sessions = [];
-    days.forEach((d, di) => {
-      let slots = Math.round(cap[di] / SLOT);
-      const today_h = {}; let lastPick = null;
-      while (slots > 0) {
-        const open = subjects.filter((s) => s.examDate > d);
-        const needy = open.filter((s) => remaining(s) > 1e-9);
-        let pick = null, review = false;
-        if (needy.length) {
-          const score = (s) => {
-            let c = slots * SLOT; // capacity left today
-            for (let i = di + 1; i < Math.min(examIdx(s), days.length); i++) c += cap[i];
-            return (Number(s.weight) || 2) * remaining(s) / Math.max(c, SLOT);
-          };
-          let pool = needy.filter((s) => (today_h[s.id] || 0) < MAX_PER_SUBJECT);
-          if (!pool.length) pool = needy;
-          const sticky = (s) => score(s) * (s.id === lastPick ? 1.25 : 1); // keep working on the same subject to avoid hopping
-          pool.sort((a, b) => sticky(b) - sticky(a) || a.examDate.localeCompare(b.examDate));
-          pick = pool[0];
-        } else if (open.length) {
-          open.sort((a, b) => a.examDate.localeCompare(b.examDate));
-          pick = open[0]; review = true; // all work done: spend spare time on general review of the nearest exam
-        } else break;
-        let lectureId = null, title = 'مراجعة عامة', type = 'review';
-        if (!review) {
-          const it = items[pick.id].find((i) => i.rem > 1e-9);
-          it.rem -= SLOT; lectureId = it.l.id; title = it.l.title; type = it.type;
-        }
-        const prev = sessions.find((x) => x.date === d && x.subjectId === pick.id && x.lectureId === lectureId && x.type === type);
-        if (prev) prev.hours += SLOT;
-        else sessions.push({ date: d, subjectId: pick.id, lectureId, title, type, hours: SLOT });
-        lastPick = pick.id;
-        today_h[pick.id] = (today_h[pick.id] || 0) + SLOT;
-        slots--;
-      }
-    });
-    const deficits = subjects.map((s) => ({ subjectId: s.id, hours: Math.max(0, +remaining(s).toFixed(2)) })).filter((x) => x.hours > 1e-9);
-    return { sessions, deficits };
-  }
-
-  function progress(state, today) {
-    return (state.subjects || []).map((s) => {
-      const lecs = s.lectures || [];
-      const done = lecs.filter((l) => l.done).length;
-      return { subjectId: s.id, name: s.name, total: lecs.length, done,
-        pct: lecs.length ? Math.round((done / lecs.length) * 100) : 0,
-        daysLeft: s.examDate ? diffDays(today, s.examDate) : null };
-    });
-  }
-
-  return { generate, progress, addDays, weekday, diffDays, capacityOn, SLOT };
+  var chatting = (name === "chat" && !!state.file);
+  composer.classList.toggle("hidden", !chatting);
+  chatEmpty.classList.toggle("hidden", !!state.file);
+  quickChips.classList.toggle("hidden", !state.file);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(function(b){
+  b.onclick = function(){ goTab(b.getAttribute("data-tab")); };
 });
+$("btnEmptyPick").onclick = function(){ pendingAction = null; fileInput.click(); };
+keyBanner.onclick = function(){ goTab("set"); setTimeout(function(){ keyInput.focus(); }, 200); };
 
-(function () {
-  const KEY = 'dental-exam-planner.v1';
-  const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const uid = () => Math.random().toString(36).slice(2, 9);
-  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const empty = () => ({ subjects: [], availability: [2, 2, 2, 2, 2, 2, 2], overrides: {}, blocked: [] });
-  let state; try { state = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { state = empty(); }
-  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
-  let tab = 'schedule', openSubject = null;
+/* ---------- effects ---------- */
+function setFx(v){
+  var full = (v === "full");
+  document.documentElement.setAttribute("data-fx", full ? "full" : "light");
+  try{ localStorage.setItem("sa7_fx", full ? "full" : "light"); }catch(e){}
+  [["fxLight",!full],["fxFull",full],["fxLight2",!full],["fxFull2",full]].forEach(function(p){
+    var el = $(p[0]); if(!el) return;
+    el.classList.toggle("on", p[1]);
+    el.setAttribute("aria-pressed", p[1] ? "true" : "false");
+  });
+}
+$("fxLight").onclick = function(){ setFx("light"); };
+$("fxFull").onclick  = function(){ setFx("full"); };
+$("fxLight2").onclick = function(){ setFx("light"); };
+$("fxFull2").onclick  = function(){ setFx("full"); };
 
-  function seed() {
-    const mk = (name, examDate, weight, n) => ({ id: uid(), name, examDate, weight, lectures: Array.from({ length: n }, (_, i) => ({ id: uid(), title: 'Lecture ' + (i + 1), hours: 1.5, done: false, confidence: 0 })) });
-    state.subjects = [mk('Oral Histology', '2027-01-09', 2, 8), mk('Pharmacology', '2027-01-10', 3, 12), mk('Biomaterials', '2027-01-11', 2, 8),
-      mk('Microbiology', '2027-01-13', 2, 10), mk('Entrepreneurship', '2027-01-17', 1, 6), mk('Pathology', '2027-01-18', 2, 10), mk('Medicine', '2027-01-20', 3, 12)];
-    state.availability = [2, 2, 4, 5, 2.5, 3.5, 1]; // Sun..Sat
-    save(); render();
+/* ---------- key ---------- */
+function paintKeyState(){
+  var has = !!state.key;
+  keySaved.classList.toggle("hidden", !has);
+  keyBanner.classList.toggle("hidden", has);
+}
+btnSaveKey.onclick = function(){
+  var v = keyInput.value.trim();
+  if(v.length < 10){ keyMsg.textContent = "المفتاح قصير أوي — اتأكد إنك لصقت المفتاح كامل."; keyMsg.className="small warn"; return; }
+  var remember = $("keyRemember").checked;
+  state.key = v; store("sa7_key", v, remember);
+  keyInput.value = ""; keyMsg.textContent = "";
+  paintKeyState();
+  sys(remember ? "تم حفظ المفتاح على الجهاز ده." : "تم حفظ المفتاح للجلسة دي بس، هيتمسح لما تقفل الصفحة.");
+  goTab("home");
+};
+
+/* ---------- toast + system pills ---------- */
+function toast(text){
+  var d = document.createElement("div");
+  d.textContent = text;
+  d.style.cssText = "position:fixed;left:14px;right:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;" +
+    "max-width:560px;margin:0 auto;background:rgba(12,23,26,.98);border:1px solid rgba(94,234,212,.3);" +
+    "color:#eef7f6;font-family:inherit;font-size:13.5px;line-height:1.7;padding:11px 14px;border-radius:14px;" +
+    "box-shadow:0 18px 40px -18px rgba(0,0,0,.9);text-align:center;animation:rise .2s ease both";
+  document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 3600);
+}
+function sys(text){
+  var d = document.createElement("div");
+  d.className = "sys"; d.textContent = text;
+  chat.appendChild(d); scrollDown();
+}
+
+/* ---------- markdown ---------- */
+function mdEsc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function mdInline(s){
+  s = mdEsc(s);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/([\[\(]?صفحة\s*\d+[\]\)]?)/g, "<span class=\"pg\">$1</span>");
+  s = s.replace(/«([^»]+)»/g, "<span class=\"qt\">«$1»</span>");
+  return s;
+}
+function mdTable(rows){
+  function cells(r){ return r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(function(c){return c.trim();}); }
+  var head = cells(rows[0]);
+  var bodyRows = rows.slice(1).filter(function(r){ return !/^[\s|:\-]+$/.test(r); });
+  var html = "<div class=\"tbl\"><table><thead><tr>" + head.map(function(c){return "<th>"+mdInline(c)+"</th>";}).join("") + "</tr></thead><tbody>";
+  bodyRows.forEach(function(r){
+    html += "<tr>" + cells(r).map(function(c){return "<td>"+mdInline(c)+"</td>";}).join("") + "</tr>";
+  });
+  return html + "</tbody></table></div>";
+}
+function mdSet(el, text){
+  var lines = text.split("\n"), html = "", i = 0;
+  while(i < lines.length){
+    var line = lines[i];
+    if(!line.trim()){ i++; continue; }
+    if(/^\s*\|/.test(line)){
+      var rows = [];
+      while(i < lines.length && /^\s*\|/.test(lines[i])){ rows.push(lines[i]); i++; }
+      html += mdTable(rows);
+      continue;
+    }
+    var h = line.match(/^\s*(#{1,4})\s+(.*)$/);
+    if(h){ html += "<div class=\"h" + h[1].length + "\">" + mdInline(h[2]) + "</div>"; i++; continue; }
+    if(/^\s*>\s?/.test(line)){
+      var q = [];
+      while(i < lines.length && /^\s*>\s?/.test(lines[i])){ q.push(lines[i].replace(/^\s*>\s?/,"")); i++; }
+      html += "<div class=\"quotebox\">" + mdInline(q.join("\n")).replace(/\n/g,"<br>") + "</div>";
+      continue;
+    }
+    if(/^\s*[-*•]\s+/.test(line)){
+      var items = [];
+      while(i < lines.length && /^\s*[-*•]\s+/.test(lines[i])){ items.push(lines[i].replace(/^\s*[-*•]\s+/,"")); i++; }
+      html += "<ul>" + items.map(function(x){return "<li>"+mdInline(x)+"</li>";}).join("") + "</ul>";
+      continue;
+    }
+    if(/^\s*\d+[.)]\s+/.test(line)){
+      var nums = [];
+      while(i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])){ nums.push(lines[i].replace(/^\s*\d+[.)]\s+/,"")); i++; }
+      html += "<ol>" + nums.map(function(x){return "<li>"+mdInline(x)+"</li>";}).join("") + "</ol>";
+      continue;
+    }
+    var para = [line]; i++;
+    while(i < lines.length && lines[i].trim() && !/^\s*([#>\-•*]|\d+[.)]\s|\|)/.test(lines[i])){ para.push(lines[i]); i++; }
+    html += "<p>" + mdInline(para.join("\n")).replace(/\n/g,"<br>") + "</p>";
   }
+  el.innerHTML = html;
+}
 
-  const subj = (id) => state.subjects.find((s) => s.id === id);
-  const fmtH = (h) => (h % 1 ? h.toFixed(1) : h) + ' س';
-  const dayLabel = (d, today) => {
-    const diff = Scheduler.diffDays(today, d);
-    return (diff === 0 ? 'النهارده' : diff === 1 ? 'بكرة' : DAYS[Scheduler.weekday(d)]) + ' ' + d.slice(5).replace('-', '/');
-  };
-
-  function viewSchedule() {
-    const today = todayStr();
-    document.getElementById('todayLbl').textContent = today;
-    if (!state.subjects.length) return '<div class="card">لسه مفيش مواد. روح تاب "المواد" وضيف مادة، أو حمّل مثال امتحانات يناير.<br><br><button class="btn" data-act="seed">حمّل مثال يناير</button></div>';
-    const r = Scheduler.generate(state, today);
-    let h = '';
-    r.deficits.forEach((d) => { h += `<div class="card warn">⚠️ ${esc(subj(d.subjectId).name)}: ناقصك ${fmtH(d.hours)} قبل الامتحان. زوّد الوقت المتاح أو شيل محاضرات.</div>`; });
-    const byDay = {}; r.sessions.forEach((s) => (byDay[s.date] = byDay[s.date] || []).push(s));
-    const dates = Object.keys(byDay).sort().slice(0, 14);
-    if (!dates.length) h += '<div class="card">مفيش جلسات مذاكرة. اتأكد من الوقت المتاح ومن إن تواريخ الامتحانات لسه جاية.</div>';
-    dates.forEach((d) => {
-      const tot = byDay[d].reduce((a, s) => a + s.hours, 0);
-      h += `<div class="day ${d === today ? 'today' : ''}">${dayLabel(d, today)} <span class="muted">(${fmtH(tot)})</span></div><div class="card">`;
-      byDay[d].forEach((s) => {
-        const sj = subj(s.subjectId);
-        const tag = s.type === 'revise' ? '<span class="tag revise">مراجعة تانية</span>' : s.type === 'review' ? '<span class="tag review">مراجعة</span>' : '';
-        h += `<div class="sess"><div class="grow"><b>${esc(sj.name)}</b> - ${esc(s.title)} ${tag}</div><span class="muted">${fmtH(s.hours)}</span>` +
-          (s.lectureId && s.type === 'study' ? `<button class="btn ghost" data-act="done" data-s="${sj.id}" data-l="${s.lectureId}">خلصت</button>` : '') + '</div>';
-      });
-      h += '</div>';
-    });
-    if (Object.keys(byDay).length > 14) h += '<div class="muted">بيظهر أول 14 يوم بس. الباقي بيتحدث مع تقدمك.</div>';
-    return h;
-  }
-
-  function viewSubjects() {
-    let h = `<div class="card"><b>إضافة مادة</b><div class="row" style="margin-top:8px">
-      <input id="nName" placeholder="اسم المادة" class="grow"><input id="nDate" type="date">
-      <select id="nW"><option value="1">سهلة</option><option value="2" selected>عادية</option><option value="3">صعبة</option></select></div>
-      <textarea id="nLecs" placeholder="المحاضرات، واحدة في كل سطر (اختياري). ممكن تكتب الساعات بعد علامة | مثل: Lecture 1 | 2"></textarea>
-      <button class="btn" data-act="addSubject">إضافة</button> <button class="btn ghost" data-act="seed">مثال يناير</button></div>`;
-    state.subjects.forEach((s) => {
-      const open = openSubject === s.id;
-      h += `<div class="card"><div class="row"><b class="grow">${esc(s.name)}</b><span class="muted">${esc(s.examDate)}</span>
-        <button class="btn ghost" data-act="toggle" data-s="${s.id}">${open ? 'اقفل' : 'المحاضرات (' + s.lectures.length + ')'}</button>
-        <button class="btn danger" data-act="delSubject" data-s="${s.id}">حذف</button></div>`;
-      if (open) {
-        s.lectures.forEach((l) => {
-          h += `<div class="lec ${l.done ? 'done' : ''}"><input type="checkbox" data-act="check" data-s="${s.id}" data-l="${l.id}" ${l.done ? 'checked' : ''}>
-            <span class="t grow">${esc(l.title)} <span class="muted">${l.hours} س</span></span>
-            ${l.done ? `<select data-act="conf" data-s="${s.id}" data-l="${l.id}"><option value="0">ثقتي؟</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${l.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
-            <button class="btn ghost" data-act="delLec" data-s="${s.id}" data-l="${l.id}">x</button></div>`;
-        });
-        h += `<div class="row"><input id="al-${s.id}" placeholder="محاضرة جديدة" class="grow"><input id="ah-${s.id}" type="number" step="0.5" min="0.5" value="1" style="width:70px"><button class="btn" data-act="addLec" data-s="${s.id}">+</button></div>`;
+/* ---------- bubbles ---------- */
+function bubble(role, text){
+  var d = document.createElement("div");
+  d.className = "msg " + (role === "user" ? "me" : "ai");
+  if(role === "assistant"){
+    var w = document.createElement("div");
+    w.className = "who"; w.textContent = "المساعد";
+    d.appendChild(w);
+    var body = document.createElement("div");
+    body.className = "body"; mdSet(body, text);
+    d.appendChild(body);
+    var acts = document.createElement("div");
+    acts.className = "acts";
+    var cp = document.createElement("button");
+    cp.className = "dl"; cp.textContent = "⧉ انسخ"; cp.type = "button";
+    cp.onclick = function(){
+      var t = body.innerText;
+      function done(){ cp.textContent = "✅ اتنسخ"; setTimeout(function(){ cp.textContent = "⧉ انسخ"; }, 1500); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done, done); }
+      else{
+        var ta = document.createElement("textarea"); ta.value = t;
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); }catch(e){}
+        ta.remove(); done();
       }
-      h += '</div>';
-    });
-    return h;
+    };
+    acts.appendChild(cp);
+    var dl = document.createElement("button");
+    dl.className = "dl"; dl.textContent = "⬇ نزّل الإجابة ملف"; dl.type = "button";
+    dl.onclick = function(){ downloadText(body.innerText); };
+    acts.appendChild(dl);
+    d.appendChild(acts);
+  } else {
+    d.textContent = text;
   }
+  chat.appendChild(d); scrollDown();
+  return d;
+}
+var dlCount = 0;
+function downloadText(text){
+  try{
+    var blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "answer-" + (++dlCount) + ".txt";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }catch(e){ toast("مش قادر أنزّل الملف من المتصفح ده."); }
+}
+function scrollDown(){ try{ window.scrollTo(0, document.body.scrollHeight); }catch(e){} }
 
-  function viewTime() {
-    let h = '<div class="card"><b>ساعات المذاكرة المتاحة في كل يوم</b><div class="grid7" style="margin-top:8px">';
-    DAYS.forEach((n, i) => { h += `<label>${n}<br><input type="number" min="0" max="16" step="0.5" style="width:90px" data-act="avail" data-i="${i}" value="${state.availability[i]}"></label>`; });
-    h += '</div></div><div class="card"><b>يوم مختلف أو مقفول</b><div class="row" style="margin-top:8px"><input id="oDate" type="date"><input id="oHours" type="number" min="0" step="0.5" placeholder="ساعات (0 = مقفول)" style="width:150px"><button class="btn" data-act="addOverride">حفظ</button></div>';
-    const ov = Object.keys(state.overrides).sort();
-    ov.forEach((d) => { h += `<div class="row" style="margin-top:6px"><span class="grow">${d}: ${fmtH(state.overrides[d])}</span><button class="btn ghost" data-act="delOverride" data-d="${d}">x</button></div>`; });
-    return h + '</div>';
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = (window.__pdfjsBase || "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/") + "pdf.worker.min.js";
+}
+
+/* ---------- file readers ---------- */
+function cleanPage(s){
+  return s.replace(/\u00AD/g,"")
+          .replace(/[ \t]+/g," ")
+          .replace(/ ?\n ?/g,"\n")
+          .replace(/\n{3,}/g,"\n\n")
+          .trim();
+}
+async function readPdf(file){
+  if(!window.pdfjsLib) throw new Error("مكتبة قراءة الـ PDF مش اتحملت. اتأكد إن فيه نت، وبعدين اعمل refresh للصفحة.");
+  var buf = await file.arrayBuffer();
+  var pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  var pages = [];
+  for(var i=1;i<=pdf.numPages;i++){
+    var page = await pdf.getPage(i);
+    var tc = await page.getTextContent();
+    var out = "";
+    for(var j=0;j<tc.items.length;j++){
+      var it = tc.items[j];
+      if(typeof it.str !== "string") continue;
+      if(it.hasEOL && out && out.slice(-1) !== "\n") out += "\n";
+      out += it.str;
+      if(!it.hasEOL) out += " ";
+    }
+    pages.push(cleanPage(out));
   }
-
-  function viewProgress() {
-    const today = todayStr();
-    if (!state.subjects.length) return '<div class="card">ضيف مواد الأول.</div>';
-    return Scheduler.progress(state, today).sort((a, b) => (a.daysLeft ?? 9e9) - (b.daysLeft ?? 9e9)).map((p) =>
-      `<div class="card"><div class="row"><b class="grow">${esc(p.name)}</b><span class="muted">${p.daysLeft < 0 ? 'الامتحان عدّى' : 'فاضل ' + p.daysLeft + ' يوم'}</span></div>
-      <div class="bar"><i style="width:${p.pct}%"></i></div><div class="muted">${p.done}/${p.total} محاضرة (${p.pct}%)</div></div>`).join('');
-  }
-
-  function render() {
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    document.getElementById('view').innerHTML = { schedule: viewSchedule, subjects: viewSubjects, time: viewTime, progress: viewProgress }[tab]();
-  }
-
-  const lecOf = (sid, lid) => subj(sid).lectures.find((l) => l.id === lid);
-  const $ = (id) => document.getElementById(id);
-  function parseLecs(text) {
-    return text.split('\n').map((x) => x.trim()).filter(Boolean).map((line) => {
-      const [t, h] = line.split('|'); const hrs = parseFloat(h);
-      return { id: uid(), title: t.trim(), hours: hrs > 0 ? hrs : 1, done: false, confidence: 0 };
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tab],[data-act]'); if (!t) return;
-    if (t.dataset.tab) { tab = t.dataset.tab; return render(); }
-    const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
-    if (a === 'seed') { if (!state.subjects.length || confirm('ده هيستبدل المواد الحالية. تكمل؟')) seed(); return; }
-    if (a === 'addSubject') {
-      const name = $('nName').value.trim(), date = $('nDate').value;
-      if (!name || !date) return alert('اكتب اسم المادة وتاريخ الامتحان');
-      state.subjects.push({ id: uid(), name, examDate: date, weight: +$('nW').value, lectures: parseLecs($('nLecs').value) });
-    } else if (a === 'toggle') openSubject = openSubject === s ? null : s;
-    else if (a === 'delSubject') { if (!confirm('تحذف المادة؟')) return; state.subjects = state.subjects.filter((x) => x.id !== s); }
-    else if (a === 'done') { const x = lecOf(s, l); x.done = true; }
-    else if (a === 'delLec') subj(s).lectures = subj(s).lectures.filter((x) => x.id !== l);
-    else if (a === 'addLec') { const n = $('al-' + s).value.trim(); if (!n) return; subj(s).lectures.push({ id: uid(), title: n, hours: parseFloat($('ah-' + s).value) || 1, done: false, confidence: 0 }); }
-    else if (a === 'addOverride') { const d = $('oDate').value, hv = $('oHours').value; if (!d || hv === '') return; state.overrides[d] = Math.max(0, +hv); }
-    else if (a === 'delOverride') delete state.overrides[t.dataset.d];
-    else return;
-    save(); render();
+  return {name: file.name, pages: pages, pageCount: pdf.numPages, chars: pages.join("").length};
+}
+async function readDocx(file){
+  if(!window.mammoth) throw new Error("مكتبة قراءة الـ Word مش اتحملت. اتأكد إن فيه نت، وبعدين اعمل refresh للصفحة.");
+  var buf = await file.arrayBuffer();
+  var res = await mammoth.extractRawText({arrayBuffer: buf});
+  var text = (res.value || "").replace(/\n{3,}/g,"\n\n").trim();
+  if(text.length < 50) throw new Error("مش لاقي نص جوه ملف الـ Word ده.");
+  return {name: file.name, pages: [text], pageCount: 0, chars: text.length, unnumbered: true};
+}
+async function readImageOcr(file){
+  if(!window.Tesseract) throw new Error("مكتبة قراءة الصور مش اتحملت. اتأكد إن فيه نت، وبعدين اعمل refresh للصفحة.");
+  fmetaEl.textContent = "بيقرا الصورة… (أول مرة بتحمّل حاجاتها، ممكن تاخد دقيقة)";
+  var res = await Tesseract.recognize(file, "eng+ara", {
+    langPath: "https://tessdata.projectnaptha.com/4.0.0_fast",
+    logger: function(m){
+      if(m.status === "recognizing text"){
+        fmetaEl.textContent = "بيقرا الصورة… " + Math.round(m.progress * 100) + "%";
+      }
+    }
   });
-  document.addEventListener('change', (e) => {
-    const t = e.target, a = t.dataset.act; if (!a) return;
-    if (a === 'check') { const x = lecOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (!t.checked) x.confidence = 0; }
-    else if (a === 'conf') lecOf(t.dataset.s, t.dataset.l).confidence = +t.value;
-    else if (a === 'avail') { const v = parseFloat(t.value); state.availability[+t.dataset.i] = v >= 0 ? v : 0; }
-    else return;
-    save(); render();
-  });
-  window.__planner = { get state() { return state; }, seed, render };
-  render();
+  var text = (res && res.data && res.data.text || "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  if(text.length < 30) throw new Error("مش قادر أطلع نص واضح من الصورة دي. لو الخط مش واضح أو handwriting، جرب صورة أوضح أو الصق النص.");
+  return {name: file.name, pages: [text], pageCount: 0, chars: text.length, unnumbered: true, ocr: true};
+}
+function fmtChars(c){ return c >= 1500 ? (Math.round(c/1000) + " ألف حرف") : (c + " حرف"); }
+
+async function handleFile(file){
+  var isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+  var isDocx = /\.docx$/i.test(file.name);
+  var isImage = /^image\//.test(file.type || "") || /\.(png|jpe?g|webp|bmp)$/i.test(file.name);
+  if(!isPdf && !isDocx && !isImage){
+    if(/\.doc$/i.test(file.name)){ toast("ملفات Word القديمة (.doc) مش مدعومة — اعملها Save As بصيغة .docx أو PDF."); }
+    else { toast("الملف لازم يكون PDF أو Word (docx) أو صورة."); }
+    return;
+  }
+  goTab("chat");
+  fnameEl.textContent = file.name;
+  fmetaEl.textContent = "بيتقرا…";
+  fileInfo.classList.add("show");
+  try{
+    var f;
+    if(isDocx){ f = await readDocx(file); }
+    else if(isImage){ f = await readImageOcr(file); }
+    else { f = await readPdf(file); }
+    if(f.chars < 200 && !f.unnumbered){
+      throw new Error("الملف فيه صور بس تقريباً (مفيش نص). محتاج PDF فيه نص، مش صورة ممسوحة — أو ارفع الصور نفسها هنا وهقراها.");
+    }
+    state.file = f;
+    state.history = [];
+    goTab("chat");
+    var est = Math.round(f.chars/3);
+    if(f.unnumbered){
+      fmetaEl.textContent = fmtChars(f.chars) + " (من غير أرقام صفحات)";
+      sys("الملف اتقرا (" + fmtChars(f.chars) + "). اسأل براحتك — بس مفيش أرقام صفحات في النوع ده.");
+    } else {
+      fmetaEl.textContent = f.pageCount + " صفحة · " + fmtChars(f.chars) + " (~" + Math.round(est/1000) + "k توكن)";
+      sys("الملف اتقرا: " + f.pageCount + " صفحة. اسأل براحتك.");
+    }
+    if(f.ocr){
+      sys("النص اتطلع من الصورة بقراءة آلية على جهازك: ممكن تلاقي حروف أو أرقام غلط خصوصاً في العربي. لو لقيت حاجة مش مظبوطة، الصق النص بنفسك أأمن.");
+    }
+    if(est > BIG_FILE_TOKENS){
+      sys("الملف كبير. ممكن الرد يبقى بطيء أو الموديل يرفضه — لو حصل، ارفع جزء منه.");
+    }
+    if(!f.unnumbered){
+      var emptyPages = f.pages.filter(function(p){ return p.length < 20; }).length;
+      var all = f.pages.join("");
+      var arCount = (all.match(/[\u0600-\u06FF\uFB50-\uFEFF]/g) || []).length;
+      if(all.length && arCount / all.length > 0.2){
+        sys("الملف فيه عربي كتير. قراءة العربي من PDF بتيجي مقطّعة (حروف متفرقة ومقلوبة)، فالإجابات ممكن تبقى غلط. الأفضل: ارفع صور الصفحات نفسها (بقراها كويس)، أو «الصق نص المحاضرة».");
+      }
+      if(emptyPages > 0 && f.pageCount > 3){
+        sys(emptyPages + " صفحة فيهم نص قليل أوي (يمكن صور) — لو فيهم حاجة مهمة ارفعهم كصور.");
+      }
+    }
+    if(pendingAction){
+      var a = pendingAction; pendingAction = null;
+      setTimeout(a, 400);
+    }
+  }catch(err){
+    state.file = null;
+    pendingAction = null;
+    goTab("home");
+    fileInfo.classList.remove("show");
+    toast("مش عارف أقرا الملف: " + (err && err.message ? err.message : err));
+  }
+}
+
+drop.onclick = function(){ pendingAction = null; fileInput.click(); };
+drop.addEventListener("dragover", function(e){ e.preventDefault(); drop.classList.add("hot"); });
+drop.addEventListener("dragleave", function(){ drop.classList.remove("hot"); });
+drop.addEventListener("drop", function(e){
+  e.preventDefault(); drop.classList.remove("hot");
+  if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.onchange = function(){ if(fileInput.files[0]) handleFile(fileInput.files[0]); };
+
+$("btnPaste").onclick = function(){
+  pasteBox.classList.toggle("hidden");
+  if(!pasteBox.classList.contains("hidden")) pasteText.focus();
+};
+$("btnCancelPaste").onclick = function(){ pasteBox.classList.add("hidden"); };
+$("btnUsePaste").onclick = function(){
+  var t = pasteText.value.trim();
+  if(t.length < 100){ toast("النص قصير أوي — الصق المحاضرة كلها."); return; }
+  state.file = {name:"نص ملزوق", pages:[t], pageCount:0, chars:t.length, unnumbered:true};
+  state.history = [];
+  pasteBox.classList.add("hidden");
+  goTab("chat");
+  fnameEl.textContent = "نص ملزوق";
+  fmetaEl.textContent = fmtChars(t.length) + " (من غير أرقام صفحات)";
+  fileInfo.classList.add("show");
+  sys("النص اتقرا (" + fmtChars(t.length) + "). اسأل براحتك — بس مفيش أرقام صفحات.");
+  if(pendingAction){ var a = pendingAction; pendingAction = null; setTimeout(a, 400); }
+};
+
+btnRemoveFile.onclick = function(){
+  state.file = null; state.history = [];
+  fileInput.value = "";
+  fileInfo.classList.remove("show");
+  chat.innerHTML = "";
+  goTab("home");
+};
+
+/* ---------- request ---------- */
+function buildMessages(){
+  var msgs = [{role:"system", content: SYSTEM_PROMPT}];
+  if(state.file) msgs.push({role:"user", content: fileBlock(state.file)});
+  var hist = state.history.slice(-MAX_HISTORY_MSGS);
+  for(var i=0;i<hist.length;i++) msgs.push(hist[i]);
+  return msgs;
+}
+function fileBlock(f){
+  if(f.unnumbered){
+    return "دي محاضرة اسمها «" + f.name + "» (نص من ملف من غير أرقام صفحات).\n\n" +
+           "<<<بداية الملف\n" + f.pages[0] + "\nنهاية الملف>>>";
+  }
+  var parts = ["[صفحة 1]\n" + f.pages[0]];
+  for(var i=1;i<f.pages.length;i++) parts.push("[صفحة " + (i+1) + "]\n" + f.pages[i]);
+  return "دي محاضرة PDF اسمها «" + f.name + "» ومقسمة " + f.pageCount + " صفحة. " +
+         "الأرقام اللي بين أقواس زي [صفحة 3] هي أرقام صفحات الـ PDF نفسه.\n\n" +
+         "<<<بداية الملف\n" + parts.join("\n\n") + "\nنهاية الملف>>>";
+}
+function apiError(status, info, retryAfter){
+  var detail = "";
+  if(info && info.error && info.error.message) detail = " (" + info.error.message + ")";
+  if(status === 401) return new Error("المفتاح غلط أو مش متسجل" + detail + ". روح للإعدادات وحط المفتاح تاني.");
+  if(status === 402) return new Error("الرصيد خلص أو وصلت حد الخطة" + detail + ".");
+  if(status === 429) return new Error("بعّت طلبات كتير — استنى " + (retryAfter || "شوية") + " ثانية وجرب تاني.");
+  if(status === 400) return new Error("الموديل رفض الطلب" + detail + ". يمكن الملف أكبر من الـ context.");
+  if(status === 404) return new Error("الموديل مش موجود" + detail + ".");
+  if(status >= 500) return new Error("السيرفر واقع دلوقتي (" + status + "). جرب بعد شوية.");
+  return new Error("حصل خطأ (" + status + ")" + detail + ".");
+}
+
+async function ask(text){
+  if(state.busy) return;
+  if(!state.key){
+    toast("حط الـ API key الأول (من الإعدادات).");
+    goTab("set");
+    setTimeout(function(){ keyInput.focus(); }, 250);
+    return;
+  }
+  if(!state.file){
+    goTab("home");
+    toast("ارفع الملف الأول.");
+    return;
+  }
+  state.busy = true; sendBtn.disabled = true;
+  bubble("user", text);
+  scrollDown();
+  state.history.push({role:"user", content: text});
+  qEl.value = ""; autosize();
+
+  var holder = bubble("assistant", "");
+  var bodyEl = holder.querySelector(".body");
+  bodyEl.classList.add("dots");
+
+  var body = { model: MODEL, messages: buildMessages(), temperature: TEMP, max_tokens: MAX_TOKENS, stream: true };
+  var answer = "", finish = "";
+  try{
+    var res = await fetch(BASE_URL + "/chat/completions", {
+      method:"POST",
+      headers:{"Content-Type":"application/json", "Authorization":"Bearer " + state.key},
+      body: JSON.stringify(body)
+    });
+    if(!res.ok){
+      var info = {};
+      try{ info = await res.json(); }catch(e){}
+      throw apiError(res.status, info, res.headers.get("Retry-After"));
+    }
+    var reader = res.body.getReader();
+    var dec = new TextDecoder();
+    var buf = "";
+    bodyEl.classList.remove("dots");
+
+    while(true){
+      var chunk = await reader.read();
+      if(chunk.done) break;
+      buf += dec.decode(chunk.value, {stream:true});
+      var lines = buf.split("\n");
+      buf = lines.pop();
+      for(var i=0;i<lines.length;i++){
+        var line = lines[i].trim();
+        if(!line || line.indexOf("data:") !== 0) continue;
+        var payload = line.slice(5).trim();
+        if(payload === "[DONE]") continue;
+        var j; try{ j = JSON.parse(payload); }catch(e){ continue; }
+        if(!j.choices || !j.choices.length) continue;
+        var ch = j.choices[0];
+        if(ch.finish_reason) finish = ch.finish_reason;
+        var delta = ch.delta || {};
+        if(typeof delta.content === "string" && delta.content){
+          answer += delta.content;
+          mdSet(bodyEl, answer);
+          scrollDown();
+        }
+      }
+    }
+    if(!answer.trim()){
+      throw new Error("الرد رجع فاضي. جرب تاني، ولو كرر يمكن الملف كبير أوي على الموديل.");
+    }
+    if(finish === "length"){
+      mdSet(bodyEl, answer + "\n\n(الرد اتقطع لأن حد الخطة خلص — جرب تسأل جزء أصغر)");
+    }
+    state.history.push({role:"assistant", content: answer});
+  }catch(err){
+    holder.classList.add("err");
+    bodyEl.className = "body";
+    bodyEl.textContent = (err && err.message) ? err.message : String(err);
+    state.history.pop();
+  }finally{
+    state.busy = false; sendBtn.disabled = false;
+    scrollDown();
+  }
+}
+
+/* ---------- actions ---------- */
+function doQuiz(){ ask("امتحني في المحاضرة دي. اسألني سؤال واحد بس واستنى إجابتي."); }
+function doExplain(){ goTab("chat"); qEl.value = "اشرحلي "; qEl.focus(); autosize(); }
+function doQuestions(){ ask("عايز أسئلة على المحاضرة دي كلها."); }
+function doSummary(){ ask("لخّصلي المحاضرة دي في نقط، من الملف بس ومع أرقام الصفحات."); }
+
+var ACTIONS = { quiz: doQuiz, explain: doExplain, questions: doQuestions, summary: doSummary };
+document.querySelectorAll(".acard").forEach(function(card){
+  card.onclick = function(){
+    var fn = ACTIONS[card.getAttribute("data-act")];
+    if(!fn) return;
+    if(!state.file){
+      pendingAction = fn;
+      toast("اختار المحاضرة الأول وهنبدأ على طول.");
+      fileInput.click();
+      return;
+    }
+    goTab("chat");
+    fn();
+  };
+});
+$("btnQuiz").onclick = doQuiz;
+$("btnExplain").onclick = doExplain;
+$("btnQuestions").onclick = doQuestions;
+$("btnSummary").onclick = doSummary;
+$("btnNewFile").onclick = function(){ pendingAction = null; fileInput.click(); };
+
+$("btnNew").onclick = function(){
+  state.history = [];
+  chat.innerHTML = "";
+  if(state.file){ goTab("chat"); sys("محادثة جديدة. الملف لسه مرفوع."); }
+  else { goTab("home"); }
+};
+
+/* ---------- composer ---------- */
+function autosize(){
+  qEl.style.height = "auto";
+  qEl.style.height = Math.min(qEl.scrollHeight, 140) + "px";
+}
+qEl.addEventListener("input", autosize);
+qEl.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendBtn.click(); }
+});
+sendBtn.onclick = function(){
+  var t = qEl.value.trim();
+  if(!t) return;
+  ask(t);
+};
+
+/* ---------- mic ---------- */
+(function(){
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micBtn = $("btnMic");
+  if(!Rec){ micBtn.classList.add("hidden"); return; }
+  var rec = null, listening = false;
+  micBtn.onclick = function(){
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    try{
+      rec = new Rec();
+      rec.lang = "ar-EG";
+      rec.interimResults = true;
+      rec.continuous = false;
+      var base = qEl.value;
+      rec.onresult = function(e){
+        var interim = "", final = "";
+        for(var i = e.resultIndex; i < e.results.length; i++){
+          if(e.results[i].isFinal) final += e.results[i][0].transcript;
+          else interim += e.results[i][0].transcript;
+        }
+        if(final) base = (base ? base + " " : "") + final;
+        qEl.value = base + (interim ? (base ? " " : "") + interim : "");
+        autosize();
+      };
+      rec.onend = function(){ listening = false; micBtn.classList.remove("on"); };
+      rec.onerror = function(e){
+        listening = false; micBtn.classList.remove("on");
+        if(e.error === "not-allowed" || e.error === "service-not-allowed") toast("الميكروفون ممنوع — اسمح بيه من إعدادات المتصفح وجرب تاني.");
+        else if(e.error === "no-speech") toast("مسمعتش صوت — جرب تاني في مكان هادي.");
+        else if(e.error === "network") toast("التعرف على الكلام محتاج نت شغال.");
+        else toast("التسجيل الصوتي وقف (" + e.error + ").");
+      };
+      rec.start();
+      listening = true;
+      micBtn.classList.add("on");
+      sys("بتسمعك… اتكلم بالمصري عادي، وراجع النص قبل ما تبعت.");
+    }catch(e){
+      toast("التسجيل الصوتي مش شغال على المتصفح ده.");
+    }
+  };
+})();
+
+/* ---------- boot ---------- */
+(function(){
+  var h = new Date().getHours();
+  $("greetLine").textContent = (h >= 5 && h < 17) ? "صباح الخير يا دكتور" : "مساء الخير يا دكتور";
+})();
+
+state.key = load("sa7_key");
+var savedFx = "";
+try{ savedFx = localStorage.getItem("sa7_fx") || ""; }catch(e){}
+setFx(savedFx === "full" ? "full" : "light");
+paintKeyState();
+goTab("home");
+if(!state.key){
+  keyMsg.textContent = "حط المفتاح الأول وهنبدأ على طول.";
+}
+
 })();
 </script>
 </body>
