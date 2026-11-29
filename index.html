@@ -673,15 +673,37 @@ $("fxLight2").onclick = function(){ setFx("light"); };
 $("fxFull2").onclick  = function(){ setFx("full"); };
 
 /* ---------- key ---------- */
+function validateApiKey(raw){
+ var key=String(raw||'').trim();
+ if(!key)return {ok:false,key:'',reason:'empty'};
+ // Credentials are opaque. Trim surrounding whitespace, but never remove or
+ // transliterate interior characters: that could silently change a credential.
+ if(!/^[\x21-\x7e]+$/.test(key))return {ok:false,key:'',reason:'characters'};
+ if(key.length<10)return {ok:false,key:'',reason:'short'};
+ return {ok:true,key:key};
+}
+function keyValidationMessage(reason){
+ if(reason==='characters')return tr('المفتاح فيه حروف عربية أو رموز مخفية أو مسافات داخلية. انسخه كامل من لوحة SovereignEG بالكيبورد الإنجليزي، من غير أي كلام أو أسطر زيادة.','The key contains non-ASCII characters, hidden characters, or internal whitespace. Copy the full key from SovereignEG, without extra text or line breaks.');
+ return tr('المفتاح فاضي أو قصير. انسخ مفتاح API كامل من لوحة SovereignEG.','The key is empty or too short. Copy the full API key from SovereignEG.');
+}
+function requestHeaders(){
+ var checked=validateApiKey(state.key);
+ if(!checked.ok)throw new Error(keyValidationMessage(checked.reason));
+ state.key=checked.key;
+ var headers={'Content-Type':'application/json','Authorization':'Bearer '+checked.key};
+ Object.keys(headers).forEach(function(name){if(!/^[\x20-\x7e]*$/.test(headers[name]))throw new Error(tr('تعذر تجهيز الطلب بسبب حروف غير صالحة في الترويسات.','Request headers contain invalid characters.'));});
+ return headers;
+}
 function paintKeyState(){
   var has = !!state.key;
   keySaved.classList.toggle("hidden", !has);
   keyBanner.classList.toggle("hidden", has);
 }
 btnSaveKey.onclick = function(){
-  if(state.busy){toast(tr("استنى الرد يخلص الأول.","Wait for the reply to finish."));return;}
-  var v = keyInput.value.trim();
-  if(v.length < 10){ keyMsg.textContent = "المفتاح قصير أوي — اتأكد إنك لصقت المفتاح كامل."; keyMsg.className="small warn"; return; }
+  if(state.busy||state.reading){toast(tr("استنى المهمة الحالية تخلص الأول.","Wait for the current task to finish."));return;}
+  var checked = validateApiKey(keyInput.value);
+  if(!checked.ok){Senno.show("confused");keyMsg.textContent=keyValidationMessage(checked.reason);keyMsg.className="small warn";keyInput.setAttribute("aria-invalid","true");return;}
+  var v = checked.key;keyInput.removeAttribute("aria-invalid");
   var remember = $("keyRemember").checked;
   state.key = v; store("senny_ai_v8_key", v, remember);
   keyInput.value = ""; keyMsg.textContent = "";
@@ -1034,7 +1056,7 @@ function mergeContinuation(previous,next){
 }
 async function streamReply(messages,onText,signal){
   var res=await fetch(BASE_URL+'/chat/completions',{
-    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.key},
+    method:'POST',headers:requestHeaders(),
     body:JSON.stringify({model:MODEL,messages:messages,temperature:TEMP,max_tokens:MAX_TOKENS,stream:true}),signal:signal
   });
   if(!res.ok){var info={};try{info=await res.json();}catch(e){}throw apiError(res.status,info,res.headers.get('Retry-After'));}
@@ -1468,7 +1490,9 @@ $('openGuide').onclick=openQuickGuide;$('settingsGuide').onclick=openQuickGuide;
 /* ---------- boot ---------- */
 updateGreeting();
 
-state.key = load("senny_ai_v8_key");
+var loadedKey=validateApiKey(load("senny_ai_v8_key")),invalidSavedKey=loadedKey.reason==='characters'||loadedKey.reason==='short';
+state.key=loadedKey.ok?loadedKey.key:'';
+try{['localStorage','sessionStorage'].forEach(function(storage){var raw=window[storage].getItem('senny_ai_v8_key');if(raw===null)return;var check=validateApiKey(raw);if(check.ok)window[storage].setItem('senny_ai_v8_key',check.key);else window[storage].removeItem('senny_ai_v8_key');});}catch(e){}
 var savedFx = "";
 try{ savedFx = localStorage.getItem("senny_ai_v8_fx") || ""; }catch(e){}
 setFx(savedFx === "full" ? "full" : "light");
@@ -1477,7 +1501,8 @@ restoreLocal(); applyLanguage();
 initWorkspace();initTools();applyWorkspaceLanguage();$("openProfile").onclick=function(){goTab("profile");};
 goTab("home");
 if(!state.key){
-  keyMsg.textContent = "حط المفتاح الأول وهنبدأ على طول.";
+  keyMsg.textContent=invalidSavedKey?keyValidationMessage(loadedKey.reason):tr('حط المفتاح الأول وهنبدأ على طول.','Add your API key to get started.');
+  if(invalidSavedKey){keyMsg.className='small warn';goTab('set');toast(tr('المفتاح المحفوظ فيه حروف غير صالحة. محتاج تنسخه من لوحة SovereignEG تاني. محاضراتك ومحادثاتك زي ما هي.','The saved key contains invalid characters. Copy it again from SovereignEG. Your lectures and chats are unchanged.'));}
 }
 
 })();
